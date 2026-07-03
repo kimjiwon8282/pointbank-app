@@ -1,0 +1,38 @@
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import { IonicVue } from '@ionic/vue';
+
+import '@ionic/vue/css/core.css';
+import '@ionic/vue/css/normalize.css';
+import '@ionic/vue/css/structure.css';
+import '@ionic/vue/css/typography.css';
+
+import './styles/base.css';
+import './styles/components.css';
+import './styles/screens.css';
+
+import App from './App.vue';
+import router from './router';
+import { useAuthStore } from './stores/authStore';
+import { configureHttpAuth } from './api/http';
+
+const app = createApp(App);
+const pinia = createPinia();
+
+app
+  .use(pinia)
+  .use(IonicVue)
+  .use(router);
+
+const authStore = useAuthStore(pinia);
+authStore.initializeAuth();
+configureHttpAuth({
+  refreshTokens: () => authStore.refreshTokens(),
+  onAuthFailure: () => {
+    authStore.clearAuth();
+    if (router.currentRoute.value.meta.requiresAuth) {
+      void router.replace({ name: 'login' });
+    }
+  },
+});
+app.mount('#app');

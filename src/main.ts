@@ -31,7 +31,9 @@ configureHttpAuth({
   onAuthFailure: () => {
     authStore.clearAuth();
     if (router.currentRoute.value.meta.requiresAuth) {
-      void router.replace({ name: 'login' });
+      void router.replace(authStore.deviceId && authStore.simpleLoginEnabled
+        ? { name: 'simpleLogin' }
+        : { name: 'login' });
     }
   },
 });

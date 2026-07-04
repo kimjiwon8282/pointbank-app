@@ -115,6 +115,7 @@ export const useAuthStore = defineStore('auth', {
         simplePassword,
       });
       this.setAuth(response.data.data);
+      this.enableSimpleLogin();
       return response.data.data;
     },
 

@@ -8,6 +8,15 @@ declare module 'vue-router' {
   }
 }
 
+function hasSimpleLoginCredentials(): boolean {
+  return Boolean(localStorage.getItem(AUTH_STORAGE_KEYS.deviceId))
+    && localStorage.getItem(AUTH_STORAGE_KEYS.simpleLoginEnabled) === 'true';
+}
+
+function loggedOutEntryRoute() {
+  return hasSimpleLoginCredentials() ? { name: 'simpleLogin' } : { name: 'login' };
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -15,9 +24,7 @@ const router = createRouter({
       path: '/',
       redirect: () => {
         if (localStorage.getItem(AUTH_STORAGE_KEYS.accessToken)) return { name: 'home' };
-        return localStorage.getItem(AUTH_STORAGE_KEYS.simpleLoginEnabled) === 'true'
-          ? { name: 'simpleLogin' }
-          : { name: 'login' };
+        return loggedOutEntryRoute();
       },
     },
     { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue') },
@@ -48,11 +55,20 @@ router.beforeEach((to) => {
   }
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    return { name: 'login' };
+    return loggedOutEntryRoute();
   }
 
-  if ((to.name === 'login' || to.name === 'signup') && authStore.isAuthenticated) {
+  if ((to.name === 'login' || to.name === 'simpleLogin' || to.name === 'signup') && authStore.isAuthenticated) {
     return { name: 'home' };
+  }
+
+  // `mode=other` lets a user intentionally bypass simple login and use another account.
+  if (to.name === 'login' && to.query.mode !== 'other' && hasSimpleLoginCredentials()) {
+    return { name: 'simpleLogin' };
+  }
+
+  if (to.name === 'simpleLogin' && !hasSimpleLoginCredentials()) {
+    return { name: 'login' };
   }
 
   if (to.name === 'home' && authStore.needsSimplePasswordSetup) {

@@ -73,7 +73,7 @@ onMounted(async () => {
     }
   } catch {
     app.markLoggedOut();
-    await router.replace(authStore.simpleLoginEnabled ? '/simple-login' : '/login');
+    await router.replace(authStore.deviceId && authStore.simpleLoginEnabled ? '/simple-login' : '/login');
   }
 });
 
@@ -91,7 +91,7 @@ async function logout() {
   } finally {
     app.markLoggedOut();
     logoutLoading.value = false;
-    await router.replace(authStore.simpleLoginEnabled ? '/simple-login' : '/login');
+    await router.replace(authStore.deviceId && authStore.simpleLoginEnabled ? '/simple-login' : '/login');
   }
 }
 

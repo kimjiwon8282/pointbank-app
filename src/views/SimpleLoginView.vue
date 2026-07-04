@@ -1,6 +1,6 @@
 <template>
   <section class="screen">
-    <TopBar back-to="/login" />
+    <TopBar back-to="/login?mode=other" />
     <div class="screen-body pin-guide">
       <div class="user-chip">{{ authStore.member?.name || app.user.name || '사용자' }} · {{ maskedPhoneNumber }}</div>
       <h1 class="page-title">간편 비밀번호를<br />입력해주세요</h1>
@@ -10,7 +10,7 @@
       <div v-if="errorMessage" class="toast">{{ errorMessage }}</div>
     </div>
     <div class="screen-footer">
-      <button class="ghost-button" type="button" :disabled="loading" @click="router.push('/login')">일반 비밀번호로 로그인</button>
+      <button class="ghost-button" type="button" :disabled="loading" @click="loginWithAnotherAccount">다른 계정으로 로그인</button>
     </div>
   </section>
 </template>
@@ -30,6 +30,10 @@ const authStore = useAuthStore();
 const loading = ref(false);
 const errorMessage = ref('');
 const successMessage = ref('');
+
+function loginWithAnotherAccount() {
+  void router.push({ name: 'login', query: { mode: 'other' } });
+}
 
 const maskedPhoneNumber = computed(() => {
   const phoneNumber = authStore.member?.phoneNumber || app.user.phoneNumber;

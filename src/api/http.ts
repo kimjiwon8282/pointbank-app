@@ -49,7 +49,10 @@ http.interceptors.response.use(
       }
     }
 
-    return Promise.reject(error.response?.data ?? error);
+    if (error.response?.data && typeof error.response.data === 'object') {
+      return Promise.reject({ ...error.response.data, httpStatus: error.response.status });
+    }
+    return Promise.reject(error);
   },
 );
 

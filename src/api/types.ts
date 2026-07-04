@@ -8,5 +8,6 @@ export interface ApiErrorResponse {
   success: false;
   code: string;
   message: string;
+  httpStatus?: number;
   validationErrors?: Record<string, string> | null;
 }

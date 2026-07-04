@@ -3,41 +3,42 @@
     <div class="screen-body">
       <div class="brand-mark">P</div>
       <h1 class="page-title">{{ authStore.member?.name || app.displayName }}님<br />PointBank 홈</h1>
-      <p class="page-subtitle">간편 비밀번호 설정 완료 후 바로 도착하는 홈 화면입니다.</p>
+      <p class="page-subtitle">대표 계좌와 PointBank 서비스를 확인하세요.</p>
 
-      <div v-if="!app.hasAccount || !app.account" class="empty-account-card">
-        <span class="badge">계좌 없음</span>
-        <h2>아직 연결된 계좌가 없어요</h2>
-        <p>포인트 계좌를 개설하고 송금 기능을 시작해보세요.</p>
-        <button class="primary-button" type="button" @click="router.push('/account/intro')">계좌 개설하기</button>
+      <div v-if="accountStore.loading && !accountStore.loaded" class="empty-account-card">
+        <h2>계좌 정보를 불러오는 중</h2>
+        <p>잠시만 기다려주세요.</p>
       </div>
 
-      <div v-else class="account-card">
-        <span class="badge">내 계좌</span>
-        <h2>{{ app.account.name }}</h2>
-        <p>계좌번호 {{ app.account.number }}</p>
-        <strong>{{ app.account.balance.toLocaleString() }}P</strong>
+      <div v-else-if="accountStore.account" class="account-card">
+        <span class="badge">PointBank 대표계좌</span>
+        <h2>잔액 {{ accountStore.account.balance.toLocaleString() }} P</h2>
+        <p>계좌번호: {{ accountStore.account.accountNumber }}</p>
+        <p>상태: {{ accountStore.account.status }}</p>
         <div class="account-button-grid">
-          <button class="secondary-button" type="button" @click="router.push('/transfer/recipient')">송금</button>
-          <button class="secondary-button" type="button" @click="router.push('/transactions')">거래내역</button>
-          <button class="ghost-button" type="button" @click="showRefreshToast = true">잔액 새로고침</button>
+          <button class="secondary-button" type="button" disabled>송금 · 준비 중</button>
+          <button class="secondary-button" type="button" disabled>거래내역 · 준비 중</button>
+          <button class="ghost-button" type="button" :disabled="accountStore.loading" @click="refreshAccount">
+            계좌 정보 새로고침
+          </button>
         </div>
-        <div v-if="showRefreshToast" class="toast">잔액 새로고침은 추후 Banking Service API 연동 시 구현합니다.</div>
+      </div>
+
+      <div v-else-if="accountStore.loaded" class="empty-account-card">
+        <span class="badge">계좌 없음</span>
+        <h2>아직 대표 계좌가 없습니다.</h2>
+        <p>대표 계좌를 개설하면 송금 기능을 사용할 수 있습니다.</p>
+        <button class="primary-button" type="button" @click="accountModalOpen = true">대표 계좌 개설하기</button>
+      </div>
+
+      <div v-if="accountStore.errorMessage && !accountModalOpen" class="toast">
+        {{ accountStore.errorMessage }}
       </div>
 
       <div class="status-list">
-        <div class="status-item">
-          <span>로그인 상태</span>
-          <strong>{{ authStore.isAuthenticated ? '로그인 완료' : '로그아웃' }}</strong>
-        </div>
-        <div class="status-item">
-          <span>간편 비밀번호</span>
-          <strong>{{ authStore.member?.simplePasswordSet ? '설정 완료' : '미설정' }}</strong>
-        </div>
-        <div class="status-item">
-          <span>기기 식별값</span>
-          <strong>{{ authStore.deviceId }}</strong>
-        </div>
+        <div class="status-item"><span>로그인 상태</span><strong>{{ authStore.isAuthenticated ? '로그인 완료' : '로그아웃' }}</strong></div>
+        <div class="status-item"><span>간편 비밀번호</span><strong>{{ authStore.member?.simplePasswordSet ? '설정 완료' : '미설정' }}</strong></div>
+        <div class="status-item"><span>기기 식별값</span><strong>{{ authStore.deviceId }}</strong></div>
       </div>
     </div>
 
@@ -48,19 +49,24 @@
       </button>
       <button class="text-button" type="button" @click="reset">와이어프레임 상태 초기화</button>
     </div>
+
+    <AccountOpenModal :is-open="accountModalOpen" @close="accountModalOpen = false" @created="accountCreated" />
   </section>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import AccountOpenModal from '@/components/AccountOpenModal.vue';
+import { useAccountStore } from '@/stores/accountStore';
 import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
 
 const router = useRouter();
 const app = useAppStore();
 const authStore = useAuthStore();
-const showRefreshToast = ref(false);
+const accountStore = useAccountStore();
+const accountModalOpen = ref(false);
 const logoutLoading = ref(false);
 
 onMounted(async () => {
@@ -70,25 +76,34 @@ onMounted(async () => {
     app.updateUser({ name: member.name, phoneNumber: member.phoneNumber });
     if (!member.simplePasswordSet) {
       await router.replace('/setup-pin');
+      return;
     }
+    await accountStore.fetchMyAccount();
   } catch {
-    app.markLoggedOut();
-    await router.replace(authStore.deviceId && authStore.simpleLoginEnabled ? '/simple-login' : '/login');
+    if (!authStore.isAuthenticated) {
+      app.markLoggedOut();
+      accountStore.clearAccount();
+      await router.replace(authStore.deviceId && authStore.simpleLoginEnabled ? '/simple-login' : '/login');
+    }
   }
 });
 
-function restart() {
-  window.location.reload();
+async function refreshAccount() {
+  try { await accountStore.fetchMyAccount(); } catch { /* Store exposes the error message. */ }
 }
+
+function accountCreated() {
+  accountModalOpen.value = false;
+}
+
+function restart() { window.location.reload(); }
 
 async function logout() {
   if (logoutLoading.value) return;
   logoutLoading.value = true;
-  try {
-    await authStore.logout();
-  } catch {
-    // Local authentication state is cleared by the store even if the server request fails.
-  } finally {
+  try { await authStore.logout(); } catch { /* Local auth is always cleared. */ }
+  finally {
+    accountStore.clearAccount();
     app.markLoggedOut();
     logoutLoading.value = false;
     await router.replace(authStore.deviceId && authStore.simpleLoginEnabled ? '/simple-login' : '/login');
@@ -97,6 +112,7 @@ async function logout() {
 
 function reset() {
   authStore.clearAuth();
+  accountStore.clearAccount();
   app.resetAll();
   router.push('/login');
 }

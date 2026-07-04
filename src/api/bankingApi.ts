@@ -1,11 +1,9 @@
-/**
- * Banking Service API entry point.
- *
- * Requests added here should use the shared Axios client with `/banking/**`
- * paths. During local development, Vite forwards `/api/**` to the Gateway,
- * which routes these requests to the Banking Service.
- */
+import http from './http';
+import type { ApiResponse } from './types';
+import type { Account, CreateAccountRequest } from '@/types/banking';
 
-// TODO: Add account and transfer API functions when their contracts are defined.
+export const getMyAccount = () =>
+  http.get<ApiResponse<Account>>('/banking/accounts/me');
 
-export {};
+export const createAccount = (request: CreateAccountRequest) =>
+  http.post<ApiResponse<Account>>('/banking/accounts', request);

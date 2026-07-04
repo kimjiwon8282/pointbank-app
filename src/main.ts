@@ -14,6 +14,7 @@ import './styles/screens.css';
 import App from './App.vue';
 import router from './router';
 import { useAuthStore } from './stores/authStore';
+import { useAccountStore } from './stores/accountStore';
 import { configureHttpAuth } from './api/http';
 
 const app = createApp(App);
@@ -25,11 +26,13 @@ app
   .use(router);
 
 const authStore = useAuthStore(pinia);
+const accountStore = useAccountStore(pinia);
 authStore.initializeAuth();
 configureHttpAuth({
   refreshTokens: () => authStore.refreshTokens(),
   onAuthFailure: () => {
     authStore.clearAuth();
+    accountStore.clearAccount();
     if (router.currentRoute.value.meta.requiresAuth) {
       void router.replace(authStore.deviceId && authStore.simpleLoginEnabled
         ? { name: 'simpleLogin' }

@@ -15,6 +15,12 @@
         <h2>잔액 {{ accountStore.account.balance.toLocaleString() }} P</h2>
         <p>계좌번호: {{ accountStore.account.accountNumber }}</p>
         <p>상태: {{ accountStore.account.status }}</p>
+        <div v-if="devDepositEnabled" class="dev-deposit-panel">
+          <span class="dev-badge">개발용</span>
+          <p>송금 테스트를 위한 기능이며 실제 결제/입금이 아닙니다.</p>
+          <button class="secondary-button" type="button" :disabled="accountStore.loading"
+            @click="depositModalOpen = true">테스트 포인트 충전</button>
+        </div>
         <div class="account-button-grid">
           <button class="secondary-button" type="button" disabled>송금 · 준비 중</button>
           <button class="secondary-button" type="button" disabled>거래내역 · 준비 중</button>
@@ -31,9 +37,11 @@
         <button class="primary-button" type="button" @click="accountModalOpen = true">대표 계좌 개설하기</button>
       </div>
 
-      <div v-if="accountStore.errorMessage && !accountModalOpen" class="toast">
+      <div v-if="accountStore.errorMessage && !accountModalOpen && !depositModalOpen" class="toast">
         {{ accountStore.errorMessage }}
       </div>
+
+      <div v-if="successMessage" class="success-toast">{{ successMessage }}</div>
 
       <div class="status-list">
         <div class="status-item"><span>로그인 상태</span><strong>{{ authStore.isAuthenticated ? '로그인 완료' : '로그아웃' }}</strong></div>
@@ -51,6 +59,7 @@
     </div>
 
     <AccountOpenModal :is-open="accountModalOpen" @close="accountModalOpen = false" @created="accountCreated" />
+    <AccountDepositModal :is-open="depositModalOpen" @close="depositModalOpen = false" @deposited="accountDeposited" />
   </section>
 </template>
 
@@ -58,6 +67,7 @@
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AccountOpenModal from '@/components/AccountOpenModal.vue';
+import AccountDepositModal from '@/components/AccountDepositModal.vue';
 import { useAccountStore } from '@/stores/accountStore';
 import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -67,7 +77,10 @@ const app = useAppStore();
 const authStore = useAuthStore();
 const accountStore = useAccountStore();
 const accountModalOpen = ref(false);
+const depositModalOpen = ref(false);
+const successMessage = ref('');
 const logoutLoading = ref(false);
+const devDepositEnabled = import.meta.env.VITE_ENABLE_DEV_DEPOSIT !== 'false';
 
 onMounted(async () => {
   if (!authStore.accessToken) return;
@@ -94,6 +107,12 @@ async function refreshAccount() {
 
 function accountCreated() {
   accountModalOpen.value = false;
+}
+
+function accountDeposited() {
+  depositModalOpen.value = false;
+  successMessage.value = '개발용 포인트 충전이 완료되었습니다.';
+  window.setTimeout(() => { successMessage.value = ''; }, 3000);
 }
 
 function restart() { window.location.reload(); }

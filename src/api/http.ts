@@ -37,6 +37,15 @@ http.interceptors.response.use(
 
     if (error.response?.status === 401 && config && !config._retry && !isExcluded && authHandlers) {
       config._retry = true;
+      const currentAccessToken = localStorage.getItem(AUTH_STORAGE_KEYS.accessToken);
+      const requestAuthorization = config.headers.Authorization?.toString();
+
+      // A slower request may return 401 after another request has already refreshed the token.
+      if (currentAccessToken && requestAuthorization && requestAuthorization !== `Bearer ${currentAccessToken}`) {
+        config.headers.Authorization = `Bearer ${currentAccessToken}`;
+        return http(config);
+      }
+
       try {
         refreshPromise ??= authHandlers.refreshTokens().finally(() => {
           refreshPromise = null;

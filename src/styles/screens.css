@@ -154,6 +154,60 @@
   margin-top: 8px;
 }
 
+.dev-deposit-panel {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px dashed #e6a23c;
+  border-radius: 18px;
+  background: #fffaf0;
+}
+
+.dev-deposit-panel .secondary-button {
+  margin-top: 12px;
+  background: #fff1d6;
+  color: #8a4b00;
+}
+
+.dev-badge {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f59f00;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.deposit-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.dev-notice {
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff7ed;
+  color: #8a4b00;
+}
+
+.dev-notice p {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.deposit-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.deposit-presets .ghost-button {
+  min-height: 48px;
+}
+
 .terms-list {
   display: flex;
   flex-direction: column;

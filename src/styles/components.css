@@ -208,6 +208,16 @@
   line-height: 1.45;
 }
 
+.success-toast {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #eafaf3;
+  color: #087443;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .status-list {
   display: flex;
   flex-direction: column;

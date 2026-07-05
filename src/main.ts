@@ -33,10 +33,11 @@ configureHttpAuth({
   onAuthFailure: () => {
     authStore.clearAuth();
     accountStore.clearAccount();
-    if (router.currentRoute.value.meta.requiresAuth) {
-      void router.replace(authStore.deviceId && authStore.simpleLoginEnabled
-        ? { name: 'simpleLogin' }
-        : { name: 'login' });
+    const loggedOutRouteName = authStore.deviceId && authStore.simpleLoginEnabled
+      ? 'simpleLogin'
+      : 'login';
+    if (router.currentRoute.value.name !== loggedOutRouteName) {
+      void router.replace({ name: loggedOutRouteName });
     }
   },
 });

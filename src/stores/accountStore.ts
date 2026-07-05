@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
-import { createAccount as createAccountApi, depositAccount, getMyAccount } from '@/api/bankingApi';
+import { createAccount as createAccountApi, depositAccount, getMyAccount, transferPoint as transferPointApi } from '@/api/bankingApi';
 import type { ApiErrorResponse } from '@/api/types';
-import type { Account } from '@/types/banking';
+import type { Account, TransferCreateRequest, TransferResponse } from '@/types/banking';
 
 function asApiError(error: unknown): Partial<ApiErrorResponse> {
   return error && typeof error === 'object' ? error as Partial<ApiErrorResponse> : {};
@@ -18,6 +18,9 @@ export const useAccountStore = defineStore('account', {
     loading: false,
     loaded: false,
     errorMessage: null as string | null,
+    transferring: false,
+    transferErrorMessage: null as string | null,
+    lastTransfer: null as TransferResponse | null,
   }),
 
   actions: {
@@ -110,11 +113,50 @@ export const useAccountStore = defineStore('account', {
       }
     },
 
+    async transferPoint(request: TransferCreateRequest): Promise<TransferResponse> {
+      if (this.transferring) {
+        throw new Error('송금 요청이 처리 중입니다.');
+      }
+
+      this.transferring = true;
+      this.transferErrorMessage = null;
+      this.lastTransfer = null;
+      try {
+        const response = await transferPointApi(request);
+        const transfer = response.data.data;
+        if (this.account) {
+          this.account = { ...this.account, balance: transfer.fromBalanceAfter };
+        }
+        this.lastTransfer = transfer;
+        return transfer;
+      } catch (error) {
+        const apiError = asApiError(error);
+        const messages: Record<string, string> = {
+          RECEIVER_ACCOUNT_NOT_FOUND: '받는 계좌를 찾을 수 없습니다.',
+          CANNOT_TRANSFER_TO_SELF: '내 계좌로는 송금할 수 없습니다.',
+          INVALID_ACCOUNT_PASSWORD: '계좌 비밀번호가 일치하지 않습니다.',
+          INSUFFICIENT_BALANCE: '잔액이 부족합니다.',
+          ACCOUNT_NOT_ACTIVE: '현재 계좌 상태에서는 송금할 수 없습니다.',
+          ACCOUNT_NOT_FOUND: '내 계좌를 찾을 수 없습니다.',
+          BAD_REQUEST: '송금 정보를 다시 확인해주세요.',
+        };
+        this.transferErrorMessage = apiError.code && messages[apiError.code]
+          ? messages[apiError.code]
+          : apiError.message || '송금 중 오류가 발생했습니다.';
+        throw error;
+      } finally {
+        this.transferring = false;
+      }
+    },
+
     clearAccount() {
       this.account = null;
       this.loading = false;
       this.loaded = false;
       this.errorMessage = null;
+      this.transferring = false;
+      this.transferErrorMessage = null;
+      this.lastTransfer = null;
     },
   },
 });

@@ -208,6 +208,76 @@
   min-height: 48px;
 }
 
+.transfer-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.transfer-balance {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-radius: 18px;
+  background: #f4f8ff;
+}
+
+.transfer-balance span,
+.transfer-confirm-guide {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.transfer-point-notice {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface-soft);
+}
+
+.transfer-point-notice p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.transfer-success-card {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid #ccebdc;
+  border-radius: 20px;
+  background: #f2fbf7;
+}
+
+.transfer-success-card > strong {
+  color: #087443;
+}
+
+.transfer-success-card dl {
+  margin-top: 12px;
+}
+
+.transfer-success-card dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: 13px;
+}
+
+.transfer-success-card dt {
+  color: var(--muted);
+}
+
+.transfer-success-card dd {
+  margin: 0;
+  text-align: right;
+  word-break: break-all;
+}
+
 .terms-list {
   display: flex;
   flex-direction: column;
@@ -452,6 +522,151 @@
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.transaction-account-summary {
+  margin-top: 24px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 20px;
+  background: #f4f8ff;
+  border: 1px solid #e4eefb;
+}
+
+.transaction-account-summary span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.transaction-account-summary strong {
+  font-size: 24px;
+}
+
+.history-filter-section {
+  margin-top: 24px;
+}
+
+.history-filter-grid {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.range-filter-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.type-filter-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.history-filter-grid button {
+  min-height: 46px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.history-filter-grid button.active {
+  background: #eef5ff;
+  color: var(--primary);
+  border: 1px solid #cfe1ff;
+}
+
+.custom-date-filter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.custom-date-filter label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.custom-date-filter input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.custom-date-filter .secondary-button {
+  grid-column: 1 / -1;
+  min-height: 48px;
+}
+
+.history-error .ghost-button {
+  margin-top: 10px;
+}
+
+.history-loading {
+  padding: 72px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.history-groups {
+  margin-top: 28px;
+}
+
+.history-date-group + .history-date-group {
+  margin-top: 24px;
+}
+
+.history-date-group h2 {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.history-row {
+  min-height: 92px;
+  padding: 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.history-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.history-main span,
+.history-main small {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.history-row > strong {
+  flex: 0 0 auto;
+  font-size: 16px;
+}
+
+.history-more-button {
+  margin-top: 22px;
+}
+
+.history-end-message {
+  padding: 22px 0;
+  color: var(--subtle);
+  font-size: 13px;
+  text-align: center;
 }
 
 .pin-guide {

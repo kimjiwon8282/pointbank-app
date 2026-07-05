@@ -44,7 +44,7 @@ const router = createRouter({
     { path: '/transfer/confirm', name: 'transferConfirm', component: () => import('@/views/TransferConfirmView.vue') },
     { path: '/transfer/password', name: 'transferPassword', component: () => import('@/views/TransferPasswordView.vue') },
     { path: '/transfer/result', name: 'transferResult', component: () => import('@/views/TransferResultView.vue') },
-    { path: '/transactions', name: 'transactionHistory', component: () => import('@/views/TransactionHistoryView.vue') },
+    { path: '/transactions', name: 'transactionHistory', component: () => import('@/views/TransactionHistoryView.vue'), meta: { requiresAuth: true } },
   ],
 });
 

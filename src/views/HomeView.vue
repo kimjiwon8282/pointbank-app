@@ -22,8 +22,10 @@
             @click="depositModalOpen = true">테스트 포인트 충전</button>
         </div>
         <div class="account-button-grid">
-          <button class="secondary-button" type="button" disabled>송금 · 준비 중</button>
-          <button class="secondary-button" type="button" disabled>거래내역 · 준비 중</button>
+          <button class="secondary-button" type="button"
+            :disabled="accountStore.account.status !== 'ACTIVE' || accountStore.transferring"
+            @click="transferModalOpen = true">포인트 송금</button>
+          <button class="secondary-button" type="button" @click="router.push('/transactions')">거래내역</button>
           <button class="ghost-button" type="button" :disabled="accountStore.loading" @click="refreshAccount">
             계좌 정보 새로고침
           </button>
@@ -43,6 +45,18 @@
 
       <div v-if="successMessage" class="success-toast">{{ successMessage }}</div>
 
+      <div v-if="accountStore.lastTransfer" class="transfer-success-card">
+        <strong>송금 완료</strong>
+        <dl>
+          <div><dt>송금번호</dt><dd>{{ accountStore.lastTransfer.transferNo }}</dd></div>
+          <div><dt>보낸 계좌</dt><dd>{{ accountStore.lastTransfer.fromAccountNumber }}</dd></div>
+          <div><dt>받는 계좌</dt><dd>{{ accountStore.lastTransfer.toAccountNumber }}</dd></div>
+          <div><dt>송금액</dt><dd>{{ accountStore.lastTransfer.amount.toLocaleString() }} P</dd></div>
+          <div><dt>송금 후 잔액</dt><dd>{{ accountStore.lastTransfer.fromBalanceAfter.toLocaleString() }} P</dd></div>
+          <div><dt>완료 시각</dt><dd>{{ formatCompletedAt(accountStore.lastTransfer.completedAt) }}</dd></div>
+        </dl>
+      </div>
+
       <div class="status-list">
         <div class="status-item"><span>로그인 상태</span><strong>{{ authStore.isAuthenticated ? '로그인 완료' : '로그아웃' }}</strong></div>
         <div class="status-item"><span>간편 비밀번호</span><strong>{{ authStore.member?.simplePasswordSet ? '설정 완료' : '미설정' }}</strong></div>
@@ -60,6 +74,9 @@
 
     <AccountOpenModal :is-open="accountModalOpen" @close="accountModalOpen = false" @created="accountCreated" />
     <AccountDepositModal :is-open="depositModalOpen" @close="depositModalOpen = false" @deposited="accountDeposited" />
+    <PointTransferModal v-if="accountStore.account" :is-open="transferModalOpen"
+      :account-number="accountStore.account.accountNumber" :balance="accountStore.account.balance"
+      @close="transferModalOpen = false" @transferred="pointTransferred" />
   </section>
 </template>
 
@@ -68,16 +85,20 @@ import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AccountOpenModal from '@/components/AccountOpenModal.vue';
 import AccountDepositModal from '@/components/AccountDepositModal.vue';
+import PointTransferModal from '@/components/PointTransferModal.vue';
 import { useAccountStore } from '@/stores/accountStore';
 import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
+import { useTransactionStore } from '@/stores/transactionStore';
 
 const router = useRouter();
 const app = useAppStore();
 const authStore = useAuthStore();
 const accountStore = useAccountStore();
+const transactionStore = useTransactionStore();
 const accountModalOpen = ref(false);
 const depositModalOpen = ref(false);
+const transferModalOpen = ref(false);
 const successMessage = ref('');
 const logoutLoading = ref(false);
 const devDepositEnabled = import.meta.env.VITE_ENABLE_DEV_DEPOSIT !== 'false';
@@ -115,6 +136,17 @@ function accountDeposited() {
   window.setTimeout(() => { successMessage.value = ''; }, 3000);
 }
 
+function pointTransferred() {
+  transferModalOpen.value = false;
+  successMessage.value = '송금이 완료되었습니다.';
+  window.setTimeout(() => { successMessage.value = ''; }, 3000);
+}
+
+function formatCompletedAt(completedAt: string) {
+  const date = new Date(completedAt);
+  return Number.isNaN(date.getTime()) ? completedAt : date.toLocaleString('ko-KR');
+}
+
 function restart() { window.location.reload(); }
 
 async function logout() {
@@ -123,6 +155,7 @@ async function logout() {
   try { await authStore.logout(); } catch { /* Local auth is always cleared. */ }
   finally {
     accountStore.clearAccount();
+    transactionStore.reset();
     app.markLoggedOut();
     logoutLoading.value = false;
     await router.replace(authStore.deviceId && authStore.simpleLoginEnabled ? '/simple-login' : '/login');
@@ -132,6 +165,7 @@ async function logout() {
 function reset() {
   authStore.clearAuth();
   accountStore.clearAccount();
+  transactionStore.reset();
   app.resetAll();
   router.push('/login');
 }

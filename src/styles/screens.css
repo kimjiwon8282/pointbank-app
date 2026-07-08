@@ -122,6 +122,69 @@
   grid-column: 1 / -1;
 }
 
+.securities-card {
+  margin-top: 18px;
+  padding: 22px 20px;
+  border-radius: 26px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+}
+
+.securities-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.securities-card h2 {
+  margin-top: 14px;
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.securities-loading,
+.securities-guide {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.securities-balance-list {
+  margin: 18px 0 0;
+}
+
+.securities-balance-list div {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.securities-balance-list div:last-child {
+  border-bottom: 0;
+}
+
+.securities-balance-list dt {
+  color: var(--muted);
+}
+
+.securities-balance-list dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 800;
+  text-align: right;
+}
+
+.securities-card .primary-button {
+  margin-top: 18px;
+}
+
 .account-info-card {
   text-align: left;
   background: #f7fbff;

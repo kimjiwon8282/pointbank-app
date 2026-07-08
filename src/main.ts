@@ -15,6 +15,7 @@ import App from './App.vue';
 import router from './router';
 import { useAuthStore } from './stores/authStore';
 import { useAccountStore } from './stores/accountStore';
+import { useSecuritiesStore } from './stores/securitiesStore';
 import { useTransactionStore } from './stores/transactionStore';
 import { configureHttpAuth } from './api/http';
 
@@ -28,6 +29,7 @@ app
 
 const authStore = useAuthStore(pinia);
 const accountStore = useAccountStore(pinia);
+const securitiesStore = useSecuritiesStore(pinia);
 const transactionStore = useTransactionStore(pinia);
 authStore.initializeAuth();
 configureHttpAuth({
@@ -35,6 +37,7 @@ configureHttpAuth({
   onAuthFailure: () => {
     authStore.clearAuth();
     accountStore.clearAccount();
+    securitiesStore.clearSecurities();
     transactionStore.reset();
     const loggedOutRouteName = authStore.deviceId && authStore.simpleLoginEnabled
       ? 'simpleLogin'

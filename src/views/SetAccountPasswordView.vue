@@ -23,7 +23,9 @@
     </div>
 
     <div class="screen-footer">
-      <button class="primary-button" type="button" @click="complete">설정 완료</button>
+      <button class="primary-button" type="button" :disabled="accountStore.loading" @click="complete">
+        {{ accountStore.loading ? '계좌 개설 중...' : '설정 완료' }}
+      </button>
     </div>
   </section>
 </template>
@@ -32,13 +34,18 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import TopBar from '@/components/TopBar.vue';
+import { useAccountStore } from '@/stores/accountStore';
 
 const router = useRouter();
+const accountStore = useAccountStore();
 const password = ref('');
 const passwordConfirm = ref('');
 const message = ref('');
 
-function complete() {
+async function complete() {
+  if (accountStore.loading) return;
+  message.value = '';
+
   if (!/^\d{4}$/.test(password.value)) {
     message.value = '계좌 비밀번호는 숫자 4자리로 입력해주세요.';
     return;
@@ -49,6 +56,15 @@ function complete() {
     return;
   }
 
-  router.push('/account/complete');
+  try {
+    await accountStore.createAccount(password.value);
+    password.value = '';
+    passwordConfirm.value = '';
+    await router.push('/account/complete');
+  } catch {
+    password.value = '';
+    passwordConfirm.value = '';
+    message.value = accountStore.errorMessage || '계좌 개설에 실패했습니다.';
+  }
 }
 </script>

@@ -1,27 +1,18 @@
-export type MemberRole = 'USER' | 'ADMIN';
-export type MemberStatus = 'ACTIVE' | 'SUSPENDED' | 'WITHDRAWN' | 'LOCKED';
+import type { components } from '@/api/generated/auth';
 
-export interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-}
+type AuthSchemas = components['schemas'];
+type RequiredSchema<Name extends keyof AuthSchemas> = Required<AuthSchemas[Name]>;
 
-export interface LoginResponse extends TokenPair {
-  memberId: number;
-  name: string;
-  phoneNumber: string;
-  role: MemberRole;
-  simplePasswordSet: boolean;
-}
+export type MemberRole = NonNullable<AuthSchemas['LoginResponse']['role']>;
+export type MemberStatus = NonNullable<AuthSchemas['MemberMeResponse']['status']>;
 
-export interface MeResponse {
-  memberId: number;
-  name: string;
-  phoneNumber: string;
-  role: MemberRole;
-  status: MemberStatus;
-  simplePasswordSet: boolean;
-}
+export type TokenPair = RequiredSchema<'TokenRefreshResponse'>;
+export type LoginResponse = RequiredSchema<'LoginResponse'>;
+export type MeResponse = RequiredSchema<'MemberMeResponse'>;
+export type SignupResponse = RequiredSchema<'SignupResponse'>;
+export type PhoneVerificationResponse = RequiredSchema<'PhoneVerificationResponse'>;
+export type PhoneVerificationConfirmResponse = RequiredSchema<'PhoneVerificationConfirmResponse'>;
+export type SimplePasswordSetupResponse = RequiredSchema<'SimplePasswordSetupResponse'>;
 
 export type AuthMember = Omit<LoginResponse, keyof TokenPair> & {
   status?: MemberStatus;

@@ -55,7 +55,6 @@ async function submitLogin(pin: string) {
   try {
     const member = await authStore.simpleLogin(pin);
     app.updateUser({ name: member.name, phoneNumber: member.phoneNumber });
-    app.markLoggedIn();
     successMessage.value = '간편 로그인이 완료되었습니다.';
     await router.push('/home');
   } catch (error) {

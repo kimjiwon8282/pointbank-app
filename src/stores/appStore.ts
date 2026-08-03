@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import type { AppState, TransactionState } from '@/types/app';
+import type { AppState } from '@/types/app';
 
 const STORAGE_KEY = 'pointbank-app-wireframe-state';
 
@@ -13,11 +13,6 @@ const defaultState: AppState = {
     phoneNumber: '',
     phoneVerified: false,
   },
-  isSignedUp: false,
-  isAuthenticated: false,
-  isSimplePasswordSet: false,
-  hasAccount: false,
-  account: null,
   transferDraft: {
     recipientName: '',
     maskedName: '',
@@ -25,19 +20,10 @@ const defaultState: AppState = {
     accountNumber: '',
     amount: 0,
   },
-  transactions: [],
-  deviceId: 'device-web-wireframe-001',
 };
 
 function cloneDefaultState(): AppState {
   return JSON.parse(JSON.stringify(defaultState));
-}
-
-function getTodayLabel(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${month}.${day}`;
 }
 
 export function maskName(name: string): string {
@@ -98,62 +84,7 @@ export const useAppStore = defineStore('app', {
         name: this.signupDraft.name,
         phoneNumber: this.signupDraft.phoneNumber,
       };
-      this.isSignedUp = true;
       this.save();
-    },
-
-    markLoggedIn() {
-      this.isAuthenticated = true;
-      this.save();
-    },
-
-    markLoggedOut() {
-      this.isAuthenticated = false;
-      this.save();
-    },
-
-    completeSimplePasswordSetup() {
-      this.isSimplePasswordSet = true;
-      this.isAuthenticated = true;
-      this.save();
-    },
-
-    completeAccountOpening() {
-      this.hasAccount = true;
-      this.account = {
-        name: 'PointBank 입출금 계좌',
-        number: '123-456-789012',
-        balance: 100000,
-      };
-      this.save();
-    },
-
-    completeTransfer(): TransactionState {
-      const amount = Number(this.transferDraft.amount) || 0;
-      const isHeld = amount >= 300000;
-      const transaction: TransactionState = {
-        id: Date.now(),
-        type: 'WITHDRAWAL',
-        counterpartyName: this.transferDraft.maskedName,
-        bankName: this.transferDraft.bankName,
-        accountNumber: this.transferDraft.accountNumber,
-        amount,
-        status: isHeld ? 'HELD' : 'COMPLETED',
-        description: isHeld ? '이상거래 보류' : '송금 완료',
-        date: getTodayLabel(),
-      };
-
-      this.transactions = [transaction, ...this.transactions];
-
-      if (!isHeld && this.account) {
-        this.account = {
-          ...this.account,
-          balance: Math.max(0, this.account.balance - amount),
-        };
-      }
-
-      this.save();
-      return transaction;
     },
 
     resetAll() {

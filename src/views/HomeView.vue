@@ -1,7 +1,7 @@
 <template>
   <section class="screen">
     <div class="screen-body">
-      <div class="brand-mark">P</div>
+      <button class="brand-mark brand-button" type="button" aria-label="홈으로 이동" @click="router.push('/home')">P</button>
       <h1 class="page-title">{{ authStore.member?.name || app.displayName }}님<br />PointBank</h1>
       <p class="page-subtitle">대표계좌와 증권 예수금을 확인하세요.</p>
 
@@ -15,16 +15,12 @@
         <h2>잔액 {{ formatPoint(accountStore.account.balance) }}</h2>
         <p>계좌번호: {{ accountStore.account.accountNumber }}</p>
         <p>상태: {{ accountStore.account.status }}</p>
-        <div v-if="devDepositEnabled" class="dev-deposit-panel">
-          <span class="dev-badge">개발용</span>
-          <p>송금 테스트를 위한 기능이며 실제 결제/입금이 아닙니다.</p>
-          <button class="secondary-button" type="button" :disabled="accountStore.loading"
-            @click="depositModalOpen = true">테스트 포인트 충전</button>
-        </div>
         <div class="account-button-grid">
+          <button class="secondary-button" type="button" :disabled="accountStore.loading"
+            @click="depositModalOpen = true">포인트 충전</button>
           <button class="secondary-button" type="button"
             :disabled="accountStore.account.status !== 'ACTIVE' || accountStore.transferring"
-            @click="transferModalOpen = true">포인트 송금</button>
+            @click="router.push('/transfer/recipient')">포인트 송금</button>
           <button class="secondary-button" type="button" @click="router.push('/transactions')">거래내역</button>
           <button class="ghost-button" type="button" :disabled="accountStore.loading || securitiesStore.loading"
             @click="refreshAll">
@@ -37,7 +33,7 @@
         <span class="badge">계좌 없음</span>
         <h2>아직 대표계좌가 없습니다.</h2>
         <p>대표계좌를 개설하면 송금과 예수금 충전을 이용할 수 있습니다.</p>
-        <button class="primary-button" type="button" @click="accountModalOpen = true">대표계좌 개설하기</button>
+        <button class="primary-button" type="button" @click="router.push('/account/intro')">대표계좌 개설하기</button>
       </div>
 
       <div class="securities-card">
@@ -80,12 +76,24 @@
             @click="securitiesDepositModalOpen = true">
             예수금 충전
           </button>
+          <button class="secondary-button" type="button" @click="router.push('/securities/products')">증권상품 보기</button>
+          <button class="secondary-button" type="button" @click="router.push('/securities/portfolio')">투자 현황</button>
         </template>
 
         <template v-else>
           <h2>증권계좌가 없습니다.</h2>
           <p class="securities-guide">증권계좌 개설 후 예수금 충전을 이용할 수 있습니다.</p>
+          <button class="primary-button" type="button" @click="securitiesAccountModalOpen = true">증권계좌 개설</button>
+          <button class="secondary-button" type="button" @click="router.push('/securities/products')">증권상품 둘러보기</button>
         </template>
+      </div>
+
+      <div class="securities-card">
+        <span class="badge">AI Coach</span>
+        <h2>투자 이해도와 보유종목을 분석해보세요.</h2>
+        <p class="securities-guide">진단 결과에 맞춘 보유종목 브리핑과 질의응답을 제공합니다.</p>
+        <button class="secondary-button" type="button" @click="router.push('/ai-coach/assessment')">투자 이해도 진단</button>
+        <button class="primary-button" type="button" @click="router.push('/ai-coach')">AI 코치 시작</button>
       </div>
 
       <div v-if="visibleErrorMessage" class="toast">
@@ -106,11 +114,6 @@
         </dl>
       </div>
 
-      <div class="status-list">
-        <div class="status-item"><span>로그인 상태</span><strong>{{ authStore.isAuthenticated ? '로그인 완료' : '로그아웃' }}</strong></div>
-        <div class="status-item"><span>간편 비밀번호</span><strong>{{ authStore.member?.simplePasswordSet ? '설정 완료' : '미설정' }}</strong></div>
-        <div class="status-item"><span>기기 식별값</span><strong>{{ authStore.deviceId }}</strong></div>
-      </div>
     </div>
 
     <div class="screen-footer home-actions">
@@ -121,28 +124,27 @@
       <button class="text-button" type="button" @click="reset">저장된 상태 초기화</button>
     </div>
 
-    <AccountOpenModal :is-open="accountModalOpen" @close="accountModalOpen = false" @created="accountCreated" />
     <AccountDepositModal :is-open="depositModalOpen" @close="depositModalOpen = false" @deposited="accountDeposited" />
     <SecuritiesDepositModal :is-open="securitiesDepositModalOpen" @close="securitiesDepositModalOpen = false"
       @deposited="securitiesDeposited" />
-    <PointTransferModal v-if="accountStore.account" :is-open="transferModalOpen"
-      :account-number="accountStore.account.accountNumber" :balance="accountStore.account.balance"
-      @close="transferModalOpen = false" @transferred="pointTransferred" />
+    <SecuritiesAccountOpenModal :is-open="securitiesAccountModalOpen" @close="securitiesAccountModalOpen = false"
+      @created="securitiesAccountCreated" />
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import AccountOpenModal from '@/components/AccountOpenModal.vue';
 import AccountDepositModal from '@/components/AccountDepositModal.vue';
-import PointTransferModal from '@/components/PointTransferModal.vue';
 import SecuritiesDepositModal from '@/components/SecuritiesDepositModal.vue';
+import SecuritiesAccountOpenModal from '@/components/SecuritiesAccountOpenModal.vue';
 import { useAccountStore } from '@/stores/accountStore';
 import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useSecuritiesStore } from '@/stores/securitiesStore';
 import { useTransactionStore } from '@/stores/transactionStore';
+import { useQuoteStore } from '@/stores/quoteStore';
+import { useAiCoachStore } from '@/stores/aiCoachStore';
 
 const router = useRouter();
 const app = useAppStore();
@@ -150,16 +152,16 @@ const authStore = useAuthStore();
 const accountStore = useAccountStore();
 const securitiesStore = useSecuritiesStore();
 const transactionStore = useTransactionStore();
-const accountModalOpen = ref(false);
+const quoteStore = useQuoteStore();
+const aiCoachStore = useAiCoachStore();
 const depositModalOpen = ref(false);
-const transferModalOpen = ref(false);
 const securitiesDepositModalOpen = ref(false);
+const securitiesAccountModalOpen = ref(false);
 const successMessage = ref('');
 const logoutLoading = ref(false);
-const devDepositEnabled = import.meta.env.VITE_ENABLE_DEV_DEPOSIT !== 'false';
 
 const visibleErrorMessage = computed(() => {
-  if (accountModalOpen.value || depositModalOpen.value || securitiesDepositModalOpen.value) return '';
+  if (depositModalOpen.value || securitiesDepositModalOpen.value || securitiesAccountModalOpen.value) return '';
   return accountStore.errorMessage || securitiesStore.errorMessage || '';
 });
 
@@ -178,7 +180,6 @@ onMounted(async () => {
     ]);
   } catch {
     if (!authStore.isAuthenticated) {
-      app.markLoggedOut();
       accountStore.clearAccount();
       securitiesStore.clearSecurities();
       await router.replace(authStore.deviceId && authStore.simpleLoginEnabled ? '/simple-login' : '/login');
@@ -215,13 +216,9 @@ function showSuccess(message: string) {
   window.setTimeout(() => { successMessage.value = ''; }, 3000);
 }
 
-function accountCreated() {
-  accountModalOpen.value = false;
-}
-
 function accountDeposited() {
   depositModalOpen.value = false;
-  showSuccess('개발용 포인트 충전이 완료되었습니다.');
+  showSuccess('포인트 충전이 완료되었습니다.');
 }
 
 async function securitiesDeposited() {
@@ -230,9 +227,9 @@ async function securitiesDeposited() {
   await refreshAccount();
 }
 
-function pointTransferred() {
-  transferModalOpen.value = false;
-  showSuccess('송금이 완료되었습니다.');
+function securitiesAccountCreated() {
+  securitiesAccountModalOpen.value = false;
+  showSuccess('증권계좌 개설 요청이 완료되었습니다.');
 }
 
 function formatCompletedAt(completedAt: string) {
@@ -250,7 +247,8 @@ async function logout() {
     accountStore.clearAccount();
     securitiesStore.clearSecurities();
     transactionStore.reset();
-    app.markLoggedOut();
+    quoteStore.clearQuotes();
+    aiCoachStore.clear();
     logoutLoading.value = false;
     await router.replace(authStore.deviceId && authStore.simpleLoginEnabled ? '/simple-login' : '/login');
   }
@@ -261,6 +259,8 @@ function reset() {
   accountStore.clearAccount();
   securitiesStore.clearSecurities();
   transactionStore.reset();
+  quoteStore.clearQuotes();
+  aiCoachStore.clear();
   app.resetAll();
   router.push('/login');
 }

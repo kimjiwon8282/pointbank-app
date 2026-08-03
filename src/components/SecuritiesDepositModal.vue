@@ -1,5 +1,5 @@
 <template>
-  <IonModal :is-open="isOpen" @did-dismiss="close">
+  <IonModal css-class="app-sheet" :is-open="isOpen" @did-dismiss="close">
     <IonHeader>
       <IonToolbar>
         <IonTitle>예수금 충전</IonTitle>

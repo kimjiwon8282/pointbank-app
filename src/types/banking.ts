@@ -1,3 +1,7 @@
+import type { components } from '@/api/generated/banking';
+
+export type BankingMe = Required<components['schemas']['BankingMeResponse']>;
+
 export type AccountStatus = 'ACTIVE';
 
 export interface Account {

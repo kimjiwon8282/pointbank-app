@@ -40,10 +40,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #eef5ff;
-  color: var(--primary);
+  background: linear-gradient(145deg, #69a7ff, #2f74ed);
+  color: #fff;
   font-size: 28px;
   font-weight: 900;
+  box-shadow: 0 10px 24px rgba(49, 130, 246, 0.22);
+}
+
+.brand-button {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.brand-button:active {
+  transform: scale(0.96);
+  box-shadow: 0 5px 14px rgba(49, 130, 246, 0.2);
 }
 
 .input-group {
@@ -77,7 +88,7 @@
 .ghost-button {
   width: 100%;
   min-height: 56px;
-  border-radius: 16px;
+  border-radius: 15px;
   font-weight: 800;
   font-size: 16px;
 }
@@ -85,6 +96,12 @@
 .primary-button {
   background: var(--primary);
   color: #fff;
+}
+
+.primary-button:active,
+.secondary-button:active,
+.ghost-button:active {
+  transform: scale(0.985);
 }
 
 .primary-button:hover {
@@ -120,7 +137,7 @@
   padding: 18px;
   border-radius: 22px;
   background: var(--surface-soft);
-  border: 1px solid var(--line);
+  border: 0;
 }
 
 .info-card {

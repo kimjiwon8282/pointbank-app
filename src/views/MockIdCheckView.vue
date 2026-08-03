@@ -14,7 +14,7 @@
       </div>
 
       <div v-if="checked" class="status-list">
-        <div class="status-item"><span>이름</span><strong>김지원</strong></div>
+        <div class="status-item"><span>이름</span><strong>{{ authStore.member?.name || '회원' }}</strong></div>
         <div class="status-item"><span>생년월일</span><strong>199*-**-**</strong></div>
         <div class="status-item"><span>확인 상태</span><strong>완료</strong></div>
       </div>
@@ -32,7 +32,9 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import TopBar from '@/components/TopBar.vue';
+import { useAuthStore } from '@/stores/authStore';
 
 const router = useRouter();
+const authStore = useAuthStore();
 const checked = ref(false);
 </script>

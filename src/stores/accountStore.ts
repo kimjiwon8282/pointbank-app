@@ -12,6 +12,24 @@ function matchesError(error: unknown, status: number, codes: string[]): boolean 
   return apiError.httpStatus === status || Boolean(apiError.code && codes.includes(apiError.code));
 }
 
+function createIdempotencyKey(prefix: 'deposit' | 'transfer'): string {
+  const uuid = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  return `${prefix}-${uuid}`.slice(0, 56);
+}
+
+const deterministicRequestErrorCodes = new Set([
+  'BAD_REQUEST',
+  'ACCOUNT_NOT_FOUND',
+  'ACCOUNT_NOT_ACTIVE',
+  'INVALID_ACCOUNT_PASSWORD',
+  'INSUFFICIENT_BALANCE',
+  'RECEIVER_ACCOUNT_NOT_FOUND',
+  'CANNOT_TRANSFER_TO_SELF',
+  'IDEMPOTENCY_KEY_CONFLICT',
+]);
+
 export const useAccountStore = defineStore('account', {
   state: () => ({
     account: null as Account | null,
@@ -21,6 +39,10 @@ export const useAccountStore = defineStore('account', {
     transferring: false,
     transferErrorMessage: null as string | null,
     lastTransfer: null as TransferResponse | null,
+    pendingDepositKey: null as string | null,
+    pendingDepositAmount: null as number | null,
+    pendingTransferKey: null as string | null,
+    pendingTransferSignature: null as string | null,
   }),
 
   actions: {
@@ -84,8 +106,14 @@ export const useAccountStore = defineStore('account', {
 
       this.loading = true;
       try {
-        const response = await depositAccount({ amount });
+        if (!this.pendingDepositKey || this.pendingDepositAmount !== amount) {
+          this.pendingDepositKey = createIdempotencyKey('deposit');
+          this.pendingDepositAmount = amount;
+        }
+        const response = await depositAccount({ amount }, this.pendingDepositKey);
         const result = response.data.data;
+        this.pendingDepositKey = null;
+        this.pendingDepositAmount = null;
         if (this.account) {
           this.account = {
             ...this.account,
@@ -96,6 +124,10 @@ export const useAccountStore = defineStore('account', {
         }
       } catch (error) {
         const apiError = asApiError(error);
+        if (apiError.code && deterministicRequestErrorCodes.has(apiError.code)) {
+          this.pendingDepositKey = null;
+          this.pendingDepositAmount = null;
+        }
         if (matchesError(error, 404, ['ACCOUNT_NOT_FOUND', 'ACCOUNT_DOES_NOT_EXIST'])) {
           this.account = null;
           this.loaded = true;
@@ -105,7 +137,7 @@ export const useAccountStore = defineStore('account', {
         } else if (apiError.httpStatus === 409) {
           this.errorMessage = apiError.message || '현재 계좌 상태에서는 충전할 수 없습니다.';
         } else {
-          this.errorMessage = apiError.message || '개발용 포인트 충전에 실패했습니다.';
+          this.errorMessage = apiError.message || '포인트 충전에 실패했습니다.';
         }
         throw error;
       } finally {
@@ -122,8 +154,15 @@ export const useAccountStore = defineStore('account', {
       this.transferErrorMessage = null;
       this.lastTransfer = null;
       try {
-        const response = await transferPointApi(request);
+        const signature = `${request.toAccountNumber}:${request.amount}:${request.accountPassword}`;
+        if (!this.pendingTransferKey || this.pendingTransferSignature !== signature) {
+          this.pendingTransferKey = createIdempotencyKey('transfer');
+          this.pendingTransferSignature = signature;
+        }
+        const response = await transferPointApi(request, this.pendingTransferKey);
         const transfer = response.data.data;
+        this.pendingTransferKey = null;
+        this.pendingTransferSignature = null;
         if (this.account) {
           this.account = { ...this.account, balance: transfer.fromBalanceAfter };
         }
@@ -131,6 +170,10 @@ export const useAccountStore = defineStore('account', {
         return transfer;
       } catch (error) {
         const apiError = asApiError(error);
+        if (apiError.code && deterministicRequestErrorCodes.has(apiError.code)) {
+          this.pendingTransferKey = null;
+          this.pendingTransferSignature = null;
+        }
         const messages: Record<string, string> = {
           RECEIVER_ACCOUNT_NOT_FOUND: '받는 계좌를 찾을 수 없습니다.',
           CANNOT_TRANSFER_TO_SELF: '내 계좌로는 송금할 수 없습니다.',
@@ -157,6 +200,10 @@ export const useAccountStore = defineStore('account', {
       this.transferring = false;
       this.transferErrorMessage = null;
       this.lastTransfer = null;
+      this.pendingDepositKey = null;
+      this.pendingDepositAmount = null;
+      this.pendingTransferKey = null;
+      this.pendingTransferSignature = null;
     },
   },
 });

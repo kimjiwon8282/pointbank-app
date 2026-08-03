@@ -16,7 +16,7 @@
 
       <div class="balance-line">
         <span>출금 가능 잔액</span>
-        <strong>{{ (app.account?.balance || 0).toLocaleString() }}P</strong>
+        <strong>{{ (accountStore.account?.balance || 0).toLocaleString() }}P</strong>
       </div>
 
       <div v-if="message" class="toast">{{ message }}</div>
@@ -29,15 +29,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import TopBar from '@/components/TopBar.vue';
 import { useAppStore } from '@/stores/appStore';
+import { useAccountStore } from '@/stores/accountStore';
 
 const router = useRouter();
 const app = useAppStore();
+const accountStore = useAccountStore();
 const amount = ref('');
 const message = ref('');
+
+onMounted(async () => {
+  if (!app.transferDraft.accountNumber) {
+    await router.replace('/transfer/recipient');
+    return;
+  }
+  if (!accountStore.loaded) {
+    try { await accountStore.fetchMyAccount(); } catch { /* Store exposes the error. */ }
+  }
+  if (!accountStore.account) await router.replace('/home');
+});
 
 function parseAmount(value: string): number {
   return Number(value.replace(/[^\d]/g, ''));
@@ -45,14 +58,14 @@ function parseAmount(value: string): number {
 
 function next() {
   const parsedAmount = parseAmount(amount.value);
-  const balance = app.account?.balance || 0;
+  const balance = accountStore.account?.balance || 0;
 
   if (!parsedAmount || parsedAmount <= 0) {
     message.value = '보낼 금액을 숫자로 입력해주세요.';
     return;
   }
 
-  if (parsedAmount > balance && parsedAmount < 300000) {
+  if (parsedAmount > balance) {
     message.value = '출금 가능 잔액을 초과했습니다.';
     return;
   }

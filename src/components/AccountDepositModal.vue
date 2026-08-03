@@ -1,8 +1,8 @@
 <template>
-  <IonModal :is-open="isOpen" @did-dismiss="close">
+  <IonModal css-class="app-sheet" :is-open="isOpen" @did-dismiss="close">
     <IonHeader>
       <IonToolbar>
-        <IonTitle>개발용 포인트 충전</IonTitle>
+        <IonTitle>포인트 충전</IonTitle>
         <IonButtons slot="end">
           <IonButton :disabled="accountStore.loading" @click="close">닫기</IonButton>
         </IonButtons>
@@ -10,11 +10,6 @@
     </IonHeader>
     <IonContent class="ion-padding">
       <div class="deposit-content">
-        <div class="dev-notice">
-          <strong>개발용 · 송금 테스트 전용</strong>
-          <p>실제 결제 또는 입금 기능이 아닙니다.</p>
-        </div>
-
         <IonInput v-model="amountInput" label="충전 금액" label-placement="stacked" fill="outline"
           type="number" inputmode="numeric" min="1" max="1000000" placeholder="1~1,000,000" />
 
@@ -27,7 +22,7 @@
 
         <div v-if="errorMessage" class="toast">{{ errorMessage }}</div>
         <button class="secondary-button" type="button" :disabled="accountStore.loading" @click="submit">
-          {{ accountStore.loading ? '충전 중...' : '개발용 포인트 충전' }}
+          {{ accountStore.loading ? '충전 중...' : '충전하기' }}
         </button>
       </div>
     </IonContent>
@@ -70,7 +65,7 @@ async function submit() {
     await accountStore.deposit(amount);
     emit('deposited', amount);
   } catch {
-    errorMessage.value = accountStore.errorMessage || '개발용 포인트 충전에 실패했습니다.';
+    errorMessage.value = accountStore.errorMessage || '포인트 충전에 실패했습니다.';
   }
 }
 </script>

@@ -1,61 +1,38 @@
 import http from './http';
 import type { ApiResponse } from './types';
-import type { LoginResponse, MeResponse, TokenPair } from '@/types/auth';
+import type { components } from './generated/auth';
+import type {
+  LoginResponse,
+  MeResponse,
+  PhoneVerificationConfirmResponse,
+  PhoneVerificationResponse,
+  SignupResponse,
+  SimplePasswordSetupResponse,
+  TokenPair,
+} from '@/types/auth';
 
-export interface PhoneVerificationRequest {
-  phoneNumber: string;
-}
+type AuthSchemas = components['schemas'];
 
-export interface PhoneVerificationConfirmRequest extends PhoneVerificationRequest {
-  verificationCode: string;
-}
-
-export interface SignupRequest {
-  name: string;
-  phoneNumber: string;
-  password: string;
-}
-
-export interface LoginRequest {
-  phoneNumber: string;
-  password: string;
-  deviceId: string;
-}
-
-export interface SimplePasswordRequest {
-  deviceId: string;
-  simplePassword: string;
-  confirmSimplePassword: string;
-}
-
-export interface SimpleLoginRequest {
-  deviceId: string;
-  simplePassword: string;
-}
-
-export interface RefreshTokenRequest {
-  refreshToken: string;
-}
-
-export interface LogoutRequest extends RefreshTokenRequest {}
-
-export interface SimplePasswordSetupResponse {
-  memberId: number;
-  deviceId: string;
-  simplePasswordSet: true;
-}
+export type PhoneVerificationRequest = AuthSchemas['PhoneVerificationRequest'];
+export type PhoneVerificationConfirmRequest = AuthSchemas['PhoneVerificationConfirmRequest'];
+export type SignupRequest = AuthSchemas['SignupRequest'];
+export type LoginRequest = AuthSchemas['LoginRequest'];
+export type SimplePasswordRequest = AuthSchemas['SimplePasswordSetupRequest'];
+export type SimpleLoginRequest = AuthSchemas['SimpleLoginRequest'];
+export type RefreshTokenRequest = AuthSchemas['TokenRefreshRequest'];
+export type LogoutRequest = AuthSchemas['LogoutRequest'];
 
 export const requestPhoneVerification = (phoneNumber: string) =>
-  http.post<ApiResponse<void>>('/auth/phone-verifications', { phoneNumber });
+  http.post<ApiResponse<PhoneVerificationResponse>>('/auth/phone-verifications', { phoneNumber });
 
 export const confirmPhoneVerification = (phoneNumber: string, verificationCode: string) =>
-  http.post<ApiResponse<void>>('/auth/phone-verifications/confirm', {
+  http.post<ApiResponse<PhoneVerificationConfirmResponse>>('/auth/phone-verifications/confirm', {
     phoneNumber,
     verificationCode,
   });
 
 export const signup = (body: SignupRequest) =>
-  http.post<ApiResponse<LoginResponse>>('/auth/signup', body);
+  http.post<ApiResponse<SignupResponse>>('/auth/signup', body);
 
 export const login = (body: LoginRequest) =>
   http.post<ApiResponse<LoginResponse>>('/auth/login', body);

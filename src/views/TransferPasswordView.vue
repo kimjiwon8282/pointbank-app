@@ -18,27 +18,52 @@
     </div>
 
     <div class="screen-footer account-actions">
-      <button class="primary-button" type="button" @click="confirm">확인</button>
-      <button class="ghost-button" type="button" @click="router.push('/transfer/confirm')">뒤로가기</button>
+      <button class="primary-button" type="button" :disabled="accountStore.transferring" @click="confirm">
+        {{ accountStore.transferring ? '송금 중...' : '확인' }}
+      </button>
+      <button class="ghost-button" type="button" :disabled="accountStore.transferring" @click="router.push('/transfer/confirm')">뒤로가기</button>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import TopBar from '@/components/TopBar.vue';
+import { useAccountStore } from '@/stores/accountStore';
+import { useAppStore } from '@/stores/appStore';
 
 const router = useRouter();
+const accountStore = useAccountStore();
+const app = useAppStore();
 const accountPassword = ref('');
 const message = ref('');
 
-function confirm() {
+onMounted(async () => {
+  if (!app.transferDraft.accountNumber || app.transferDraft.amount <= 0 || !accountStore.account) {
+    await router.replace('/transfer/recipient');
+  }
+});
+
+async function confirm() {
+  if (accountStore.transferring) return;
+  message.value = '';
   if (!/^\d{4}$/.test(accountPassword.value)) {
     message.value = '계좌 비밀번호 4자리를 숫자로 입력해주세요.';
     return;
   }
 
-  router.push('/transfer/result');
+  try {
+    await accountStore.transferPoint({
+      toAccountNumber: app.transferDraft.accountNumber,
+      amount: app.transferDraft.amount,
+      accountPassword: accountPassword.value,
+    });
+    accountPassword.value = '';
+    await router.push('/transfer/result');
+  } catch {
+    accountPassword.value = '';
+    message.value = accountStore.transferErrorMessage || '송금에 실패했습니다.';
+  }
 }
 </script>

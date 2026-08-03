@@ -17,12 +17,10 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import TopBar from '@/components/TopBar.vue';
 import PinInput from '@/components/PinInput.vue';
-import { useAppStore } from '@/stores/appStore';
 import { useAuthStore } from '@/stores/authStore';
 import { getApiErrorMessage } from '@/api/errors';
 
 const router = useRouter();
-const app = useAppStore();
 const authStore = useAuthStore();
 const firstPin = ref('');
 const inputKey = ref(0);
@@ -53,7 +51,6 @@ async function complete(pin: string) {
   loading.value = true;
   try {
     await authStore.setupSimplePassword(firstPin.value, pin);
-    app.completeSimplePasswordSetup();
     successMessage.value = '간편 비밀번호가 설정되었습니다.';
     await router.push('/home');
   } catch (error) {

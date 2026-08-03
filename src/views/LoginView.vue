@@ -61,7 +61,6 @@ async function submitLogin() {
     const loginResponse = response.data.data;
     authStore.setAuth(loginResponse);
     app.updateUser({ name: loginResponse.name, phoneNumber: loginResponse.phoneNumber });
-    app.markLoggedIn();
     await router.push(loginResponse.simplePasswordSet ? '/home' : '/setup-pin');
   } catch (error) {
     errorMessage.value = getApiErrorMessage(error, '로그인에 실패했습니다.');

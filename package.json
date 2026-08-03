@@ -6,6 +6,12 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vue-tsc --noEmit && vite build",
+    "api:types": "npm run api:types:auth && npm run api:types:banking && npm run api:types:securities && npm run api:types:quote && npm run api:types:ai-coach",
+    "api:types:auth": "openapi-typescript http://localhost:8080/v3/api-docs/auth -o src/api/generated/auth.ts",
+    "api:types:banking": "openapi-typescript http://localhost:8080/v3/api-docs/banking -o src/api/generated/banking.ts",
+    "api:types:securities": "openapi-typescript http://localhost:8080/v3/api-docs/securities -o src/api/generated/securities.ts",
+    "api:types:quote": "openapi-typescript http://localhost:8080/v3/api-docs/quote -o src/api/generated/quote.ts",
+    "api:types:ai-coach": "openapi-typescript http://localhost:8080/v3/api-docs/ai-coach -o src/api/generated/aiCoach.ts",
     "preview": "vite preview --host 0.0.0.0",
     "ios": "cap open ios",
     "android": "cap open android",
@@ -23,6 +29,7 @@
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",
     "@vitejs/plugin-vue": "^5.2.0",
+    "openapi-typescript": "^7.13.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0",
     "vue-tsc": "^2.1.0"

@@ -1,9 +1,9 @@
 <template>
   <IonApp>
-    <main class="phone-shell" aria-label="PointBank mobile app wireframe">
+    <main class="phone-shell" aria-label="PointBank mobile app">
       <div class="status-bar">
         <span>9:41</span>
-        <span>●●● 5G 🔋</span>
+        <span class="status-icons" aria-hidden="true">●●● 5G ▮</span>
       </div>
       <section class="app-root">
         <router-view />

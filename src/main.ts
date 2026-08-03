@@ -17,6 +17,8 @@ import { useAuthStore } from './stores/authStore';
 import { useAccountStore } from './stores/accountStore';
 import { useSecuritiesStore } from './stores/securitiesStore';
 import { useTransactionStore } from './stores/transactionStore';
+import { useQuoteStore } from './stores/quoteStore';
+import { useAiCoachStore } from './stores/aiCoachStore';
 import { configureHttpAuth } from './api/http';
 
 const app = createApp(App);
@@ -31,6 +33,8 @@ const authStore = useAuthStore(pinia);
 const accountStore = useAccountStore(pinia);
 const securitiesStore = useSecuritiesStore(pinia);
 const transactionStore = useTransactionStore(pinia);
+const quoteStore = useQuoteStore(pinia);
+const aiCoachStore = useAiCoachStore(pinia);
 authStore.initializeAuth();
 configureHttpAuth({
   refreshTokens: () => authStore.refreshTokens(),
@@ -39,6 +43,8 @@ configureHttpAuth({
     accountStore.clearAccount();
     securitiesStore.clearSecurities();
     transactionStore.reset();
+    quoteStore.clearQuotes();
+    aiCoachStore.clear();
     const loggedOutRouteName = authStore.deviceId && authStore.simpleLoginEnabled
       ? 'simpleLogin'
       : 'login';

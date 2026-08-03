@@ -60,7 +60,6 @@ async function complete() {
   try {
     await signup({ name: app.signupDraft.name, phoneNumber: app.signupDraft.phoneNumber, password: password.value });
     app.completeSignup();
-    app.markLoggedOut();
     await router.push('/login');
   } catch (error) {
     errorMessage.value = getApiErrorMessage(error, '회원가입에 실패했습니다.');

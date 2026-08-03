@@ -68,12 +68,11 @@
   padding: 24px 20px;
   border-radius: 26px;
   background: var(--surface-soft);
-  border: 1px solid var(--line);
+  border: 0;
 }
 
 .empty-account-card {
   background: linear-gradient(180deg, #f4f8ff 0%, #ffffff 100%);
-  border-color: #e6efff;
 }
 
 .empty-account-card h2,
@@ -99,8 +98,7 @@
 }
 
 .account-card {
-  background: #f7fbff;
-  border-color: #e4eefb;
+  background: linear-gradient(145deg, #f2f7ff, #eaf3ff);
 }
 
 .account-card strong {
@@ -126,8 +124,8 @@
   margin-top: 18px;
   padding: 22px 20px;
   border-radius: 26px;
-  background: #f8fafc;
-  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  border: 0;
 }
 
 .securities-card-header {
@@ -185,6 +183,11 @@
   margin-top: 18px;
 }
 
+.securities-card .secondary-button + .secondary-button,
+.securities-card .primary-button + .secondary-button {
+  margin-top: 10px;
+}
+
 .account-info-card {
   text-align: left;
   background: #f7fbff;
@@ -217,48 +220,12 @@
   margin-top: 8px;
 }
 
-.dev-deposit-panel {
-  margin-top: 18px;
-  padding: 16px;
-  border: 1px dashed #e6a23c;
-  border-radius: 18px;
-  background: #fffaf0;
-}
-
-.dev-deposit-panel .secondary-button {
-  margin-top: 12px;
-  background: #fff1d6;
-  color: #8a4b00;
-}
-
-.dev-badge {
-  display: inline-flex;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: #f59f00;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-}
-
 .deposit-content {
   display: flex;
   flex-direction: column;
   gap: 18px;
   max-width: 480px;
-  margin: 0 auto;
-}
-
-.dev-notice {
-  padding: 16px;
-  border-radius: 18px;
-  background: #fff7ed;
-  color: #8a4b00;
-}
-
-.dev-notice p {
-  margin-top: 6px;
-  font-size: 13px;
+  margin: 8px auto 0;
 }
 
 .deposit-presets {
@@ -749,4 +716,31 @@
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
+}
+
+.product-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.product-quote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.product-quote small {
+  color: var(--muted);
+}
+
+.price-up {
+  color: #e5484d !important;
+}
+
+.price-down {
+  color: #2878d0 !important;
 }
